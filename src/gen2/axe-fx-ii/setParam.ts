@@ -345,8 +345,8 @@ export function isGetPresetNameResponse(
  * Parse a GET_PRESET_NAME response. Body is null-terminated ASCII
  * starting at byte 6.
  */
-export function parseGetPresetNameResponse(bytes: number[]): string {
-    if (!isGetPresetNameResponse(bytes)) {
+export function parseGetPresetNameResponse(bytes: number[], expectedModelId: number = AXE_FX_II_XL_PLUS_MODEL_ID): string {
+    if (!isGetPresetNameResponse(bytes, expectedModelId)) {
         throw new Error('Bytes do not match GET_PRESET_NAME response shape');
     }
     let nullIdx = -1;
@@ -554,8 +554,8 @@ export interface GridCell {
  *   bytes[2]: routing flags
  *   bytes[3]: unused (per wiki)
  */
-export function parseGetGridLayoutResponse(bytes: number[]): GridCell[] {
-    if (!isGetGridLayoutResponse(bytes)) {
+export function parseGetGridLayoutResponse(bytes: number[], expectedModelId: number = AXE_FX_II_XL_PLUS_MODEL_ID): GridCell[] {
+    if (!isGetGridLayoutResponse(bytes, expectedModelId)) {
         throw new Error('Bytes do not match GET_GRID_LAYOUT response shape');
     }
     const cells: GridCell[] = [];

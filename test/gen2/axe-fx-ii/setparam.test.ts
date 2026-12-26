@@ -23,6 +23,8 @@ import {
   buildGetBlockParameterValue,
   buildSetBlockBypass,
   buildGetPresetName,
+  parseGetPresetNameResponse,
+  parseGetGridLayoutResponse,
   buildSetSceneNumber,
   buildSetBlockChannel,
   buildSwitchPreset,
@@ -248,6 +250,18 @@ export function runAxeFxIISetParamTests(): void {
     throw new Error(
       `AXE_FX_II_XL_PLUS_MODEL_ID drift — expected 0x07, got 0x${AXE_FX_II_XL_PLUS_MODEL_ID.toString(16)}`,
     );
+  }
+
+  // The parsers default to XL+ but accept an explicitly targeted XL response.
+  const xlName = envelope([0xf0, 0x00, 0x01, 0x74, 0x06, 0x0f, 0x58, 0x4c, 0x00]);
+  const xlGrid = envelope([0xf0, 0x00, 0x01, 0x74, 0x06, 0x20, 106, 0, 0, 0, ...new Array<number>(47 * 4).fill(0)]);
+  if (parseGetPresetNameResponse(xlName, 0x06) !== 'XL' || parseGetGridLayoutResponse(xlGrid, 0x06)[0]?.blockId !== 106) {
+    throw new Error('XL name/grid response parsing failed');
+  }
+  for (const parse of [() => parseGetPresetNameResponse(xlName), () => parseGetGridLayoutResponse(xlGrid)]) {
+    let rejected = false;
+    try { parse(); } catch { rejected = true; }
+    if (!rejected) throw new Error('XL response must not match the default XL+ model');
   }
 
   // fn 0x0E QUERY_STATES parse round-trip. The 62-byte capture must tile
